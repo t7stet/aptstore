@@ -15,7 +15,7 @@ RU = {
     "Closing stops it, which can harm the system. An installation may ignore the stop request.":
     "Закрытие остановит её, что может навредить системе. Установка может проигнорировать просьбу остановиться.",
     "General": "Основные", "About": "О программе", "Version": "Версия",
-    "Developer": "Разработчик", "License": "Лицензия", "Website": "Сайт",
+    "Developer": "Разработчик", "License": "Лицензия", "Website": "Сайт", "cat-in-a-bucket :3": "Кот в ведре :3",
     "Animations": "Анимации",
     "Sounds": "Звуки", "Close all tabs": "Закрыть все вкладки", "Cancel operation": "Отменить операцию",
     "Repair dpkg": "Починить dpkg", "Keep running": "Не отменять", "Cancelled": "Отменено",

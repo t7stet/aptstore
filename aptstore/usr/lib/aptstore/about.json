@@ -1,12 +1,16 @@
 {
   "name": "APT Store",
-  "version": "1.2-Honestly-I-dont-know-anymore-Maybe... I dunno. Anyway, I just need to make a proper icon, and that should be enough, I think. Also, if anyone besides me ends up using this, please let me know if you run into any bugs! :) Look, I'm a little ashamed that I used AI for this, just a tiny bit, like... yeah, it's slightly unpleasant, but also kind of whatever. Honestly, it turned out pretty okay, damn it. It's already 3 PM, wow, time flies when you're vibe-coding a package manager instead of doing whatever you were supposed to do. I didn't even touch the code, the AI ​​wrote all of it, and somehow it works, and somehow it shows logs, and somehow I'm still sitting here at 3 PM wondering where my morning went Is this a real project now? a cry for help? Is this just what happens when you give a neural network a task and a cup of coffee? I don't know. But it works. It installs packages. It shows logs. It doesn't crash. Usually. If it crashes, tell me, and I'll ask the AI ​​to fix it, and then I'll feel slightly ashamed again, and then I'll get over it, and then I'll ship 1.3 at 4 PM, and then 1.4 at 5 PM, and then probably 2.0 at midnight because why not, semver is a social construct, and I've already given up on pretending I understand it. Also, yes, the version string is absurdly long on purpose. If you're reading this in the About dialog, congratulations, you have too much free time, and so do I, apparently, because I'm writing an absurdly long version string instead of fixing the two actual bugs Claude told me about. But you know what? It's fine. It's fine. Everything is fine. The app works. The logs show. The packages install. The icon is still not done. But it's fine. It's 3 PM. I'm fine. You're fine. We're all fine. Anyway, if this breaks your system, that's on you for trusting a vibe-coded package manager written by an AI at 3 PM. But also, please tell me, because I'd like to know. Thanks. Bye. P.S. DBus is a bus. I don't use the bus. So application_id=\"aptstore\" is fine. Don't @ me. P.P.S. If anyone actually reads this whole thing, you're a legend. P.P.P.S. I should really make a proper icon. P.P.P.P.S. It's 3 PM. P.P.P.P.P.S. I wanna die. P.P.P.P.P.P.S Man, I can’t even count the 'P.P.P.P.'s anymore... there are just too many of them. Anyway, check out my website - it’s linked in the website field. It’s pretty cool; there’s a cat on it. Also, check out my GitHub - there’s some other fun stuff there, too. And yeah, this is 'vibecode' as well. btw, I’m writing this using Google Translate.",
+  "version": "1.3",
   "icon": "aptstore",
   "description": {
     "ru": "Магазин приложений для APT, Flatpak и Snap",
     "en": "App store for APT, Flatpak and Snap"
   },
   "developer": "t7stet",
-  "license": "MIT",
-  "website": "https://t7stet.github.io/cat-in-a-bucket"
+  "license": "WTFPL",
+  "websites": {
+    "GitHub": "https://github.com/t7stet/aptstore",
+    "cat-in-a-bucket :3": "https://t7stet.github.io/cat-in-a-bucket",
+    "Telegram": "https://t.me/cluboflovecats"
+  }
 }

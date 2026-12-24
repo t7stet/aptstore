@@ -16,7 +16,7 @@ from tasks import LogView
 
 class Store(Operations, Adw.ApplicationWindow):
     def __init__(self, app):
-        super().__init__(application=app, default_width=880, default_height=740)
+        super().__init__(application=app, default_width=1200, default_height=990)
         self.cfg = load_config()
         self.quitting = self.previewing = False
         self.source_ids = {}
@@ -152,18 +152,39 @@ class Store(Operations, Adw.ApplicationWindow):
                 head.set_paintable(Gdk.Texture.new_from_filename(str(image)))
             except GLib.Error as e:
                 self.main_log.write(f"{image}: {e.message}", "warn")
+
         rows = self.listbox()
         for key, label in (("version", "Version"), ("developer", "Developer"),
-                           ("license", "License"), ("website", "Website")):
+                           ("license", "License"), ("website", "Website"),                            
+                           ("repository", "Repository"), ("telegram", "Telegram")):
             if value(key):
                 row = Adw.ActionRow(use_markup=False)
                 row.set_title(self.tr(label))
                 row.set_subtitle(value(key))
                 row.set_subtitle_selectable(True)
                 rows.append(row)
-        head.set_child(Adw.Clamp(maximum_size=500, child=rows))
-        return head
 
+        links = []
+        #site = value("website")
+        #if site:
+        #    links.append(("Website", site)) 
+        websites = data.get("websites", [])
+        if isinstance(websites, dict):
+            links.extend(websites.items())
+        elif isinstance(websites, list):
+            links.extend((u, u) for u in websites)
+
+        for label, url in links:
+            row = Adw.ActionRow(use_markup=False)
+            row.set_title(self.tr(label))
+            row.set_subtitle(url)
+            row.set_subtitle_selectable(True)
+            row.set_activatable(True)
+            row.add_suffix(Gtk.Image(icon_name="adw-external-link-symbolic"))
+            row.connect("activated", lambda *_a, u=url: Gtk.UriLauncher.new(u).launch(self, None, None))
+            rows.append(row)
+
+        return self.scrolled(self.box(head, rows, margin=12))
     def build_general(self):
         page = Adw.PreferencesPage()
         general = Adw.PreferencesGroup()
