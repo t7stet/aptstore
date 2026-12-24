@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=APT Store
+Comment=App store for APT, Flatpak and Snap
+Comment[ru]=Магазин приложений для APT, Flatpak и Snap
+Exec=aptstore
+Icon=aptstore
+Terminal=false
+Type=Application
+Categories=System;PackageManager;
+StartupWMClass=aptstore
