@@ -10,11 +10,12 @@ from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango
 from animations import apply, fade_in, spring
 from backends import REPORT, output, flatpak_installed, flatpak_search, human, item, snap_installed, snap_search
 from config import ABOUT, CATEGORIES, CONFIG, NAMES, POPULAR, RU, load_config
+from deb import DebInstaller
 from operations import Operations
 from tasks import LogView
 
 
-class Store(Operations, Adw.ApplicationWindow):
+class Store(DebInstaller, Operations, Adw.ApplicationWindow):
     def __init__(self, app):
         super().__init__(application=app, default_width=1200, default_height=990)
         self.cfg = load_config()
@@ -60,6 +61,9 @@ class Store(Operations, Adw.ApplicationWindow):
         refresh = Gtk.Button(icon_name="view-refresh-symbolic", tooltip_text=t("Refresh"))
         refresh.connect("clicked", lambda *_a: self.refresh_lists())
         header.pack_start(refresh)
+        opener = Gtk.Button(icon_name="document-open-symbolic", tooltip_text=t("Open DEB package"))
+        opener.connect("clicked", lambda *_a: self.choose_deb())
+        header.pack_start(opener)
         if self.view:
             self.view.remove(self.panel)
         self.view = Adw.ToolbarView(content=self.stack)
@@ -576,10 +580,10 @@ class Store(Operations, Adw.ApplicationWindow):
 
     def apt_command(self, args):
         if self.interactive:
-            return ["pkexec", "env", "LC_ALL=C.UTF-8", "DEBIAN_FRONTEND=readline", "PAGER=cat", "apt-get",
-                    "-o", "quiet=1", "-o", "APT::Status-Fd=1", "-o", "Dpkg::Use-Pty=0"] + args
-        return ["pkexec", "env", "LC_ALL=C", "DEBIAN_FRONTEND=noninteractive", "apt-get", "-y",
-                "-o", "quiet=1", "-o", "APT::Status-Fd=1", "-o", "Dpkg::Use-Pty=0", "-o", "DPkg::Lock::Timeout=60",
+            return ["pkexec", "env", "LC_ALL=C.UTF-8", "DEBIAN_FRONTEND=readline", "PAGER=cat", "sh", "-c", 'exec apt-get "$@" 3>&1', "sh",
+                    "-o", "quiet=1", "-o", "APT::Status-Fd=3", "-o", "Dpkg::Use-Pty=0"] + args
+        return ["pkexec", "env", "LC_ALL=C", "DEBIAN_FRONTEND=noninteractive", "sh", "-c", 'exec apt-get "$@" 3>&1', "sh", "-y",
+                "-o", "quiet=1", "-o", "APT::Status-Fd=3", "-o", "Dpkg::Use-Pty=0", "-o", "DPkg::Lock::Timeout=60",
                 "-o", "Dpkg::Options::=--force-confdef", "-o", "Dpkg::Options::=--force-confold"] + args
 
     def confirm(self, action, i):

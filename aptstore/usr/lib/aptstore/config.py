@@ -7,6 +7,10 @@ from pathlib import Path
 from gi.repository import GLib
 
 RU = {
+    "Open DEB package": "Открыть DEB-пакет", "This is not a local .deb file.": "Это не локальный .deb-файл.",
+    "Reinstall": "Переустановить", "Downgrade": "Понизить версию", "Installed version": "Установленная версия",
+    "A .deb file runs its scripts as root. Install only files from sources you trust.":
+    "Скрипты из .deb выполняются с правами root. Ставьте только файлы из источников, которым доверяете.",
     "Still running. The cancel button offers stronger signals.":
     "Операция всё ещё идёт. Кнопка отмены предлагает более сильные сигналы.",
     "Raw output": "Без обработки", "pkexec not found": "pkexec не найден: операции с правами root недоступны",
