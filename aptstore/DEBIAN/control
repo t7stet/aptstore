@@ -7,4 +7,4 @@ Depends: python3, python3-gi, python3-apt, gir1.2-gtk-4.0, gir1.2-adw-1 (>= 1.4)
 Recommends: gnome-session-canberra, sound-theme-freedesktop
 Suggests: flatpak, snapd
 Maintainer: t7stet
-Description: App store fot APT, Flatpak and Snap
+Description: App store for APT, Flatpak and Snap
