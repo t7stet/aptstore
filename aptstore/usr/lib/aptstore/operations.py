@@ -12,7 +12,7 @@ import time
 from gi.repository import Adw, GLib
 
 from backends import human, play, snap_change
-from config import ANSI_RE, GET_RE, NOISE_RE, STATUS_RE
+from config import ANSI_RE, FLATPAK_RE, GET_RE, SPEED_RE, NOISE_RE, STATUS_RE
 from tasks import Task
 
 
@@ -92,6 +92,8 @@ class Operations:
         if task.src == "apt":
             self.handle_apt(task, line)
             return
+        if task.src == "flatpak" and self.handle_flatpak(task, line):
+            return
         match = re.search(r"(\d{1,3})%", line)
         if match:
             self.set_progress(task, min(100, int(match[1])), line.strip())
@@ -100,6 +102,24 @@ class Operations:
         if task.interactive or failed or (key and key != task.last_key):
             task.last_key = key
             task.write(line, "error" if failed else None)
+
+    def handle_flatpak(self, task, line):
+        match = FLATPAK_RE.match(line)
+        if not match:
+            return False
+        verb, number, count, rest, pct = match.groups()
+        number, count, pct = int(number or 1), int(count or 1), min(100, int(pct))
+        text = self.tr(verb)
+        if count > 1:
+            text += f" {number} {self.tr('of')} {count}"
+        if task.last_key != text:
+            task.last_key = text
+            task.write("⬇ " + text, "get")
+        speed = SPEED_RE.search(rest)
+        if speed and not speed[0].startswith("0 "):
+            text += f" · {speed[0]}"
+        self.set_progress(task, (number - 1 + pct / 100) / count * 100, text)
+        return True
 
     def handle_apt(self, task, line):
         status = STATUS_RE.match(line)
@@ -160,7 +180,8 @@ class Operations:
         if self.quitting and all(x.state == "done" for x in self.tasks):
             self.destroy()
             return
-        self.reload()
+        if all(x.state == "done" for x in self.tasks):
+            self.reload()
 
     def on_toggle_log(self, button):
         shown = button.get_active()
@@ -225,7 +246,7 @@ class Operations:
         task.write(f"■ {how}", "warn")
         try:
             if how == "abort":
-                change = snap_change(task.cmd[3])
+                change = snap_change(task.cmd[3] if len(task.cmd) > 3 else "")
                 if not change:
                     self.alert(self.tr("Cannot cancel"), "snapd")
                     return

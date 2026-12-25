@@ -1,6 +1,6 @@
 {
   "name": "APT Store",
-  "version": "1.4",
+  "version": "1.5",
   "icon": "aptstore",
   "description": {
     "ru": "Магазин приложений для APT, Flatpak и Snap",

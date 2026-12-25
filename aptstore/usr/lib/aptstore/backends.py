@@ -47,7 +47,7 @@ APP_ID = re.compile(r"^[A-Za-z_][\w-]*(\.[\w-]+){2,}$")
 
 def table(cmd, columns):
     rows = []
-    for line in output(*cmd, "--columns=" + ",".join(columns)):
+    for line in output(*cmd[:2], "--columns=" + ",".join(columns), *cmd[2:]):
         cells = [c.strip() for c in line.split("\t")]
         if APP_ID.match(cells[0]):
             rows.append(dict(zip(columns, cells + [""] * len(columns))))
@@ -56,16 +56,35 @@ def table(cmd, columns):
     return rows
 
 
+def online():
+    for address in (("1.1.1.1", 443), ("8.8.8.8", 53)):
+        try:
+            socket.create_connection(address, timeout=3).close()
+            return True
+        except OSError:
+            pass
+    return False
+
+
+def flatpak_updates(kind):
+    return {r["application"] for r in table(["flatpak", "remote-ls", "--updates", f"--{kind}"], ["application"])}
+
+
 def flatpak_installed():
-    updates = {r["application"] for r in table(["flatpak", "remote-ls", "--updates", "--app"], ["application"])}
     rows = table(["flatpak", "list", "--app"], ["application", "name", "description", "version", "installation"])
     return [item("flatpak", r["application"], r["name"], r["description"], r["version"],
                  scope=r["installation"] if r["installation"] == "user" else "system",
-                 installed=True, upgradable=r["application"] in updates) for r in rows]
+                 installed=True) for r in rows]
+
+
+def flatpak_catalog():
+    rows = table(["flatpak", "remote-ls", "--app"], ["application", "name", "description", "version", "origin"])
+    return [item("flatpak", r["application"], r["name"], r["description"], r["version"], remote=r["origin"])
+            for r in rows if r["origin"]]
 
 
 def flatpak_search(query):
-    rows = table(["flatpak", "search", query], ["application", "name", "description", "version", "remotes"])
+    rows = table(["flatpak", "search", "--", query], ["application", "name", "description", "version", "remotes"])
     return [item("flatpak", r["application"], r["name"], r["description"], r["version"],
                  remote=r["remotes"].split(",")[0].strip()) for r in rows if r["remotes"]]
 
@@ -98,8 +117,11 @@ def snap_item(r, **extra):
 
 
 def snap_installed():
-    updates = {r["name"] for r in snapd("/v2/find?select=refresh")}
-    return [snap_item(r, installed=True, upgradable=r["name"] in updates) for r in snapd("/v2/snaps")]
+    return [snap_item(r, installed=True) for r in snapd("/v2/snaps")]
+
+
+def snap_updates():
+    return {r["name"] for r in snapd("/v2/find?select=refresh")}
 
 
 def snap_search(query):
@@ -108,7 +130,7 @@ def snap_search(query):
 
 def snap_change(name):
     for change in snapd("/v2/changes?select=in-progress"):
-        if f'"{name}"' in change.get("summary", ""):
+        if (change.get("kind") == "refresh-snap" if not name else f'"{name}"' in change.get("summary", "")):
             return change["id"]
 
 

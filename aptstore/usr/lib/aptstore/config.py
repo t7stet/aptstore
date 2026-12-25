@@ -7,6 +7,36 @@ from pathlib import Path
 from gi.repository import GLib
 
 RU = {
+    "Favorites": "Избранное", "Add to favorites": "Добавить в избранное",
+    "Remove from favorites": "Убрать из избранного",
+    "Packages per page": "Пакетов на странице",
+    "Add {} packages to the cart?": "Добавить в корзину пакетов: {}?",
+    "That is a lot. Installing or removing them all can take a long time and change the system considerably.":
+    "Это много. Установка или удаление всего этого займёт много времени и сильно изменит систему.",
+    "Add": "Добавить",
+    "Calculating size…": "Считаю размер…", "Size unknown": "Размер неизвестен",
+    "With dependencies": "С зависимостями", "Disk usage": "Займёт на диске", "Free": "Свободно",
+    "Low disk space": "Мало места на диске", "Not enough disk space": "Не хватает места на диске",
+    "Need {}, free {}": "Нужно {}, свободно {}",
+    "Some sizes are unknown, the check is incomplete.": "Часть размеров неизвестна, проверка неполная.",
+    "The file changed after it was checked.": "Файл изменился после проверки.",
+    "Invalid package name": "Недопустимое имя пакета",
+    "Cart behavior": "Поведение корзины",
+    "Open when the first package is added": "Открывать при добавлении первого пакета",
+    "Open at startup": "Открывать при запуске",
+    "Close when emptied": "Закрывать, когда опустела",
+    "Close after applying": "Закрывать после выполнения",
+    "Previous page": "Предыдущая страница", "Next page": "Следующая страница",
+    "Page {} of {}": "Страница {} из {}",
+    "Updating": "Обновление", "Installing": "Установка", "Uninstalling": "Удаление",
+    "Cart": "Корзина", "Clear": "Очистить", "No action": "Без действия", "Apply": "Выполнить",
+    "All here": "Все сюда",
+    "No internet connection. Installing and updating are disabled.":
+    "Нет интернета. Установка и обновление отключены.",
+    "Select all": "Выбрать все", "Deselect all": "Снять выбор", "Selected": "Выбрано",
+    "Update all": "Обновить все", "Nothing to do": "Нечего делать",
+    "No updates. Refresh the lists first.": "Обновлений нет. Сначала обновите списки.",
+    "Refusing to remove system packages": "Отказ: нельзя удалять системные пакеты",
     "Open DEB package": "Открыть DEB-пакет", "This is not a local .deb file.": "Это не локальный .deb-файл.",
     "Reinstall": "Переустановить", "Downgrade": "Понизить версию", "Installed version": "Установленная версия",
     "A .deb file runs its scripts as root. Install only files from sources you trust.":
@@ -53,26 +83,29 @@ RU = {
     "Video": "Видео", "Internet": "Интернет", "Development": "Разработка",
     "Editors": "Редакторы", "Utilities": "Утилиты",
 }
-CATEGORIES = [("All categories", None), ("Games", "games"), ("Graphics", "graphics"),
+CATEGORIES = [("Favorites", "favorite"), ("All categories", None), ("Games", "games"), ("Graphics", "graphics"),
               ("Sound", "sound"), ("Video", "video"), ("Internet", "web"),
               ("Development", "devel"), ("Editors", "editors"), ("Utilities", "utils")]
-POPULAR = {"firefox", "firefox-esr", "chromium", "thunderbird", "vlc", "mpv", "gimp", "inkscape",
-           "krita", "blender", "obs-studio", "audacity", "kdenlive", "libreoffice",
-           "qbittorrent", "git", "htop"}
 NAMES = {"apt": "APT", "flatpak": "Flatpak", "snap": "Snap"}
 ABOUT = Path(__file__).with_name("about.json")
 CONFIG = Path(GLib.get_user_config_dir()) / "aptstore.json"
 STATUS_RE = re.compile(r"^(dlstatus|pmstatus|pmerror):(.+?):(\d+(?:\.\d+)?):(.*)$")
 GET_RE = re.compile(r"^Get:(\d+) \S+ \S+ \S+ (\S+) \S+ (\S+) \[(.+)\]$")
-ANSI_RE = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]|\x1b[()][A-Z0-9]")
+ANSI_RE = re.compile(r"\x1b\][^\x07\x1b]*(\x07|\x1b\\)|\x1b\[[0-9;?]*[A-Za-z]|\x1b[()][A-Z0-9]")
+FLATPAK_RE = re.compile(r"^\s*([^\d…]+?)\s*(?:(\d+)/(\d+))?…(.*?(\d{1,3})%.*)$")
+SPEED_RE = re.compile(r"[\d.,]+\s*(?:bytes|[kKMGT]B)/s")
 NOISE_RE = re.compile(r"\d+([.,]\d+)?\s*(%|[kKMG]?B(/s)?|m?s\b)?|[\s█▉▊▋▌▍▎▏#=|/\\.\-]+")
 
 
 def load_config():
     lang = "ru" if (locale.getlocale()[0] or os.environ.get("LANG", "")).lower().startswith("ru") else "en"
-    cfg = {"lang": lang, "apt": True, "flatpak": True, "snap": True, "sounds": True, "animations": True}
+    cfg = {"lang": lang, "apt": True, "flatpak": True, "snap": True, "sounds": True, "animations": True,
+           "cart_auto_open": True, "cart_open_start": False, "cart_close_empty": False,
+           "cart_close_apply": False, "page_size": 150}
     try:
-        cfg.update(json.loads(CONFIG.read_text()))
-    except (OSError, ValueError):
+        data = json.loads(CONFIG.read_text())
+        cfg.update({k: v for k, v in data.items() if k in cfg and type(v) is type(cfg[k])})
+    except (OSError, ValueError, TypeError, AttributeError):
         pass
+    cfg["page_size"] = max(25, min(500, cfg["page_size"]))
     return cfg

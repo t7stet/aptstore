@@ -1,9 +1,13 @@
+import hashlib
 import os
 import subprocess
 import threading
 
+import apt
 import apt_pkg
 from gi.repository import Adw, Gio, GLib, Gtk
+
+import sizes
 
 
 def command(*cmd):
@@ -11,7 +15,13 @@ def command(*cmd):
                           env={**os.environ, "LC_ALL": "C.UTF-8"})
 
 
+def digest(path):
+    with open(path, "rb") as file:
+        return hashlib.file_digest(file, "sha256").hexdigest()
+
+
 def inspect(path):
+    checksum = digest(path)
     meta = command("dpkg-deb", "--show", "--showformat=${Package}\n${Version}\n${Architecture}\n${Description}", path)
     if meta.returncode:
         raise ValueError(meta.stderr.strip())
@@ -28,10 +38,15 @@ def inspect(path):
     if test.returncode:
         raise ValueError((test.stdout + test.stderr).strip())
     plan = [line.split() for line in test.stdout.splitlines()]
-    return {"path": path, "name": name, "version": version, "arch": arch, "description": description,
+    added = [p[1] for p in plan if p and p[0] == "Inst" and p[1].split(":")[0] != name]
+    removed = [p[1] for p in plan if p and p[0] == "Remv"]
+    with sizes.LOCK:
+        space, download = sizes.apt_changes(apt.Cache(), added, removed)
+    own = command("dpkg-deb", "-f", path, "Installed-Size").stdout.strip()
+    space += int(own) * 1024 if own.isdigit() else 0
+    return {"space": space, "download": download, "sha256": checksum, "path": path, "name": name, "version": version, "arch": arch, "description": description,
             "installed": installed, "order": order, "flags": flags,
-            "added": [p[1] for p in plan if p and p[0] == "Inst" and p[1].split(":")[0] != name],
-            "removed": [p[1] for p in plan if p and p[0] == "Remv"]}
+            "added": added, "removed": removed}
 
 
 class DebInstaller:
@@ -85,6 +100,13 @@ class DebInstaller:
         if info["removed"]:
             text.append(f"⚠ {t('WILL BE REMOVED')} ({len(info['removed'])}): {', '.join(info['removed'])}")
         text.append("⚠ " + t("A .deb file runs its scripts as root. Install only files from sources you trust."))
+        level, free, need = sizes.check([("/usr", info["space"]), ("/var/cache/apt/archives", info["download"])])
+        if level == "full":
+            self.no_space(need, free)
+            return
+        text.append(f"{t('Disk usage')}: {sizes.signed(info['space'])}")
+        if level == "low":
+            text.append(f"⚠ {t('Low disk space')}. {t('Need {}, free {}').format(sizes.signed(need), sizes.signed(free))}")
         dialog = Adw.MessageDialog(transient_for=self, modal=True, heading=f"{t(verb)}: {info['name']}?")
         label = Gtk.Label(label="\n\n".join(text), wrap=True, xalign=0, yalign=0, selectable=True)
         dialog.set_extra_child(Gtk.ScrolledWindow(child=label, min_content_height=220, min_content_width=420))
@@ -96,6 +118,13 @@ class DebInstaller:
 
         def response(_dialog, answer):
             if answer != "ok":
+                return
+            try:
+                same = digest(info["path"]) == info["sha256"]
+            except OSError:
+                same = False
+            if not same:
+                self.alert("DEB", t("The file changed after it was checked."))
                 return
             guard = [] if info["removed"] or self.interactive else ["--no-remove"]
             cmd = self.apt_command(guard + info["flags"] + ["install", "--", info["path"]])
