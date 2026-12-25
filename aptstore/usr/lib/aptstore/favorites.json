@@ -1,0 +1,70 @@
+[
+  {
+    "src": "apt",
+    "id": "audacity"
+  },
+  {
+    "src": "apt",
+    "id": "blender"
+  },
+  {
+    "src": "apt",
+    "id": "chromium"
+  },
+  {
+    "src": "apt",
+    "id": "firefox"
+  },
+  {
+    "src": "apt",
+    "id": "firefox-esr"
+  },
+  {
+    "src": "apt",
+    "id": "gimp"
+  },
+  {
+    "src": "apt",
+    "id": "git"
+  },
+  {
+    "src": "apt",
+    "id": "htop"
+  },
+  {
+    "src": "apt",
+    "id": "inkscape"
+  },
+  {
+    "src": "apt",
+    "id": "kdenlive"
+  },
+  {
+    "src": "apt",
+    "id": "krita"
+  },
+  {
+    "src": "apt",
+    "id": "libreoffice"
+  },
+  {
+    "src": "apt",
+    "id": "mpv"
+  },
+  {
+    "src": "apt",
+    "id": "obs-studio"
+  },
+  {
+    "src": "apt",
+    "id": "qbittorrent"
+  },
+  {
+    "src": "apt",
+    "id": "thunderbird"
+  },
+  {
+    "src": "apt",
+    "id": "vlc"
+  }
+]
